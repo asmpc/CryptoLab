@@ -1,0 +1,31 @@
+
+# IDE
+.idea/
+
+# Virtual environment
+.venv/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Ruff cache
+.ruff_cache/
+
+# Local Poetry configuration
+poetry.toml
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Test and coverage reports
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/

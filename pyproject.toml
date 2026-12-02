@@ -1,0 +1,34 @@
+[project]
+name = "crypto-lab"
+version = "0.1.0"
+description = "Educational project for studying blockchain and cryptocurrencies"
+authors = [
+    {name = "Aleksandr Morozov",email = "asmpc@mail.ru"}
+]
+license = "MIT"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "ruff (>=0.17.6,<0.18.0)"
+]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
