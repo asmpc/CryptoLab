@@ -1,3 +1,5 @@
+from time import time
+
 import pytest
 
 from crypto_lab.blockchain.block import Block
@@ -93,3 +95,25 @@ def test_block_hash_serialization_unambiguity() -> None:
     block_2.timestamp = block_1.timestamp
 
     assert block_1.calculate_hash() != block_2.calculate_hash()
+
+
+def test_block_timestamp_defaults_to_current_time() -> None:
+
+    before = time()
+
+    block = Block(3, "333", "0" * 64)
+
+    after = time()
+
+    assert before <= block.timestamp <= after
+
+
+@pytest.mark.parametrize(
+    "timestamp",
+    [1700000000.0, 0.0],
+)
+def test_block_uses_provided_timestamp(timestamp: float) -> None:
+
+    block = Block(3, "333", "0" * 64, timestamp)
+
+    assert block.timestamp == timestamp
