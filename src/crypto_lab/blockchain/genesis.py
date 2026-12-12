@@ -2,7 +2,7 @@ from crypto_lab.blockchain.block import Block
 
 
 def create_genesis_block() -> Block:
-    """Create the genesis block"""
+    """Creates the genesis block"""
     index = 0
     data = "Genesis Block CryptoLab"
     previous_hash = "0" * 64
