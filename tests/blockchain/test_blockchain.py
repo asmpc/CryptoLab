@@ -159,3 +159,135 @@ def test_add_block_does_not_affect_other_blockchains(
 
     assert len(blockchain.chain) == old_length + 1
     assert len(other_blockchain.chain) == other_old_length
+
+
+def test_is_valid_accepts_genesis_only_chain(
+    blockchain: Blockchain,
+) -> None:
+
+    assert blockchain.is_valid() is True
+
+
+def test_is_valid_accepts_chain_with_multiple_blocks(
+    blockchain: Blockchain,
+) -> None:
+
+    blockchain.add_block("First Block")
+    blockchain.add_block("Second Block")
+    blockchain.add_block("Third Block")
+
+    assert blockchain.is_valid() is True
+
+
+def test_is_valid_rejects_empty_chain(
+    blockchain: Blockchain,
+) -> None:
+
+    blockchain.chain.clear()
+
+    assert blockchain.is_valid() is False
+
+
+@pytest.mark.parametrize(
+    "attribute, new_value",
+    [
+        ("index", 1),
+        ("data", "Modified Genesis"),
+        ("previous_hash", "1" * 64),
+        ("timestamp", 1800000000.0),
+        ("hash", "0" * 64),
+    ],
+)
+def test_is_valid_rejects_modified_genesis_block(
+    blockchain: Blockchain,
+    attribute: str,
+    new_value: str | int | float,
+) -> None:
+
+    setattr(blockchain.chain[0], attribute, new_value)
+
+    assert blockchain.is_valid() is False
+
+
+def test_is_valid_rejects_invalid_block_index(
+    blockchain: Blockchain,
+) -> None:
+
+    blockchain.add_block("First Block")
+    blockchain.add_block("Second Block")
+    blockchain.add_block("Third Block")
+
+    block = blockchain.chain[-1]
+    block.index = 7
+    block.hash = block.calculate_hash()
+
+    assert blockchain.is_valid() is False
+
+
+def test_is_valid_rejects_modified_block_data(
+    blockchain: Blockchain,
+) -> None:
+
+    blockchain.add_block("First Block")
+    blockchain.add_block("Second Block")
+    blockchain.add_block("Third Block")
+
+    block = blockchain.chain[-1]
+    block.data = "Modified Data"
+
+    assert blockchain.is_valid() is False
+
+
+def test_is_valid_rejects_broken_hash_link(
+    blockchain: Blockchain,
+) -> None:
+
+    blockchain.add_block("First Block")
+    blockchain.add_block("Second Block")
+    blockchain.add_block("Third Block")
+
+    block = blockchain.chain[-2]
+    block.data = "Modified Data"
+    block.hash = block.calculate_hash()
+
+    assert blockchain.is_valid() is False
+
+
+def test_is_valid_does_not_modify_chain(
+    blockchain: Blockchain,
+) -> None:
+
+    blockchain.add_block("First Block")
+    blockchain.add_block("Second Block")
+    blockchain.add_block("Third Block")
+
+    chain_length = len(blockchain.chain)
+    saved_blocks = []
+
+    for i in range(chain_length):
+        block = blockchain.chain[i]
+
+        saved_blocks.append(
+            (
+                block.index,
+                block.data,
+                block.previous_hash,
+                block.timestamp,
+                block.hash,
+            )
+        )
+
+    blockchain.is_valid()
+
+    assert len(blockchain.chain) == chain_length
+
+    for i in range(chain_length):
+        block = blockchain.chain[i]
+
+        assert saved_blocks[i] == (
+            block.index,
+            block.data,
+            block.previous_hash,
+            block.timestamp,
+            block.hash,
+        )
