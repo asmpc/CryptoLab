@@ -11,6 +11,7 @@ def test_genesis_block_creation() -> None:
     assert block.data == "Genesis Block CryptoLab"
     assert block.previous_hash == "0" * 64
     assert block.timestamp == 1700000000.0
+    assert block.nonce == 0
 
 
 def test_genesis_block_hash_consistency() -> None:
@@ -32,6 +33,7 @@ def test_genesis_block_is_reproducible() -> None:
     assert block_1.data == block_2.data
     assert block_1.previous_hash == block_2.previous_hash
     assert block_1.timestamp == block_2.timestamp
+    assert block_1.nonce == block_2.nonce
 
 
 def test_genesis_block_instances_are_independent() -> None:

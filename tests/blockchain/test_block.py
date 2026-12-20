@@ -17,15 +17,17 @@ def block() -> Block:
     return block
 
 
-def test_block_creation(block):
+def test_block_creation(block) -> None:
 
     index = 7
     data = "89"
     previous_hash = "63a482b50e456478d254f471c78d0e1747801405bdfedb31c15c677ff591eace"
+    nonce = 0
 
     assert block.index == index
     assert block.data == data
     assert block.previous_hash == previous_hash
+    assert block.nonce == nonce
 
 
 def test_block_hash_format(block: Block) -> None:
@@ -57,6 +59,7 @@ def test_block_hash_determinism(block: Block) -> None:
         ("timestamp", 1700000000.0),
         ("data", "99"),
         ("previous_hash", "0" * 64),
+        ("nonce", 7),
     ],
 )
 def test_block_hash_changes_when_attribute_changes(
@@ -117,3 +120,14 @@ def test_block_uses_provided_timestamp(timestamp: float) -> None:
     block = Block(3, "333", "0" * 64, timestamp)
 
     assert block.timestamp == timestamp
+
+
+def test_block_uses_provided_nonce() -> None:
+    index = 7
+    data = "89"
+    previous_hash = "63a482b50e456478d254f471c78d0e1747801405bdfedb31c15c677ff591eace"
+    nonce = 3
+
+    block = Block(index, data, previous_hash, nonce=nonce)
+
+    assert block.nonce == nonce

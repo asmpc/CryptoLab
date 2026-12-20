@@ -24,6 +24,7 @@ def test_blockchain_contains_genesis_block(blockchain: Blockchain) -> None:
     assert genesis_block.data == "Genesis Block CryptoLab"
     assert genesis_block.previous_hash == "0" * 64
     assert genesis_block.timestamp == 1700000000.0
+    assert genesis_block.nonce == 0
 
 
 def test_blockchain_instances_have_independent_chains(blockchain: Blockchain) -> None:
@@ -196,6 +197,7 @@ def test_is_valid_rejects_empty_chain(
         ("previous_hash", "1" * 64),
         ("timestamp", 1800000000.0),
         ("hash", "0" * 64),
+        ("nonce", 7),
     ],
 )
 def test_is_valid_rejects_modified_genesis_block(
@@ -274,6 +276,7 @@ def test_is_valid_does_not_modify_chain(
                 block.previous_hash,
                 block.timestamp,
                 block.hash,
+                block.nonce,
             )
         )
 
@@ -290,4 +293,5 @@ def test_is_valid_does_not_modify_chain(
             block.previous_hash,
             block.timestamp,
             block.hash,
+            block.nonce,
         )

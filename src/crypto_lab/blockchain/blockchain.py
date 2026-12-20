@@ -30,6 +30,7 @@ class Blockchain:
             or first_block.timestamp != reference_block.timestamp
             or first_block.hash != reference_block.hash
             or first_block.data != reference_block.data
+            or first_block.nonce != reference_block.nonce
         ):
             return False
 
