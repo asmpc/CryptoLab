@@ -17,7 +17,7 @@ def block() -> Block:
     return block
 
 
-def test_block_creation(block) -> None:
+def test_block_creation(block: Block) -> None:
 
     index = 7
     data = "89"
@@ -131,3 +131,58 @@ def test_block_uses_provided_nonce() -> None:
     block = Block(index, data, previous_hash, nonce=nonce)
 
     assert block.nonce == nonce
+
+
+@pytest.mark.parametrize("difficulty", [-1, 5])
+def test_mine_rejects_out_of_range_difficulty(block: Block, difficulty: int) -> None:
+    with pytest.raises(ValueError, match="Difficulty must be between 0 and 4."):
+        block.mine(difficulty)
+
+
+@pytest.mark.parametrize("difficulty", ["2", 2.0, True, False, None])
+def test_mine_rejects_invalid_difficulty_type(block: Block, difficulty: object) -> None:
+    with pytest.raises(TypeError, match="Difficulty must be an integer."):
+        block.mine(difficulty)
+
+
+@pytest.mark.parametrize("difficulty", [1, 2, 3])
+def test_mine_produces_valid_hash(block: Block, difficulty: int) -> None:
+    block.mine(difficulty)
+
+    assert block.hash.startswith("0" * difficulty)
+    assert block.hash == block.calculate_hash()
+
+
+def test_mine_with_zero_difficulty_preserves_nonce(block: Block) -> None:
+    block.nonce = 7
+    block.mine(0)
+    assert block.nonce == 7
+    assert block.hash == block.calculate_hash()
+
+
+def test_mine_preserves_block_attributes(block: Block) -> None:
+    index = block.index
+    data = block.data
+    previous_hash = block.previous_hash
+    timestamp = block.timestamp
+
+    block.mine(2)
+
+    assert block.index == index
+    assert block.data == data
+    assert block.previous_hash == previous_hash
+    assert block.timestamp == timestamp
+
+
+def test_mine_finds_expected_nonce() -> None:
+    block = Block(
+        index=7,
+        data="89",
+        previous_hash="0" * 64,
+        timestamp=1700000000.0,
+        nonce=7,
+    )
+    block.mine(2)
+
+    assert block.nonce == 500
+    assert block.hash == block.calculate_hash()

@@ -2,6 +2,8 @@ import hashlib
 import json
 from time import time
 
+from crypto_lab.blockchain.difficulty import validate_difficulty
+
 
 class Block:
     """Represents a separate block in the blockchain."""
@@ -34,3 +36,14 @@ class Block:
         dump_bytes = dump.encode("utf-8")
         hash_dump = hashlib.sha256(dump_bytes).hexdigest()
         return hash_dump
+
+    def mine(self, difficulty: int) -> None:
+        validate_difficulty(difficulty)
+
+        mine_hash = self.calculate_hash()
+
+        while not mine_hash.startswith("0" * difficulty):
+            self.nonce += 1
+            mine_hash = self.calculate_hash()
+
+        self.hash = mine_hash

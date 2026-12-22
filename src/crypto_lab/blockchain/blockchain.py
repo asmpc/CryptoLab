@@ -1,11 +1,14 @@
 from crypto_lab.blockchain.block import Block
+from crypto_lab.blockchain.difficulty import validate_difficulty
 from crypto_lab.blockchain.genesis import create_genesis_block
 
 
 class Blockchain:
     """Represents and manages a chain of blocks."""
 
-    def __init__(self) -> None:
+    def __init__(self, difficulty: int = 2) -> None:
+        validate_difficulty(difficulty)
+        self.difficulty = difficulty
         self.chain: list[Block] = [create_genesis_block()]
 
     def add_block(self, data: str) -> None:
