@@ -186,3 +186,72 @@ def test_mine_finds_expected_nonce() -> None:
 
     assert block.nonce == 500
     assert block.hash == block.calculate_hash()
+
+
+@pytest.mark.parametrize("difficulty", [0, 1, 2, 3])
+def test_has_valid_pow_accepts_mined_block(block: Block, difficulty: int) -> None:
+    block.mine(difficulty)
+    assert block.has_valid_pow(difficulty) is True
+
+
+def test_has_valid_pow_rejects_forged_hash(block: Block) -> None:
+    block.mine(2)
+    last_symbol = "0" if block.hash[-1] == "1" else "1"
+    block.hash = block.hash[0:-1] + last_symbol
+    assert block.has_valid_pow(2) is False
+
+
+def test_has_valid_pow_rejects_insufficient_work() -> None:
+    block = Block(
+        index=7,
+        data="89",
+        previous_hash="0" * 64,
+        timestamp=1700000000.0,
+        nonce=7,
+    )
+
+    assert block.hash == block.calculate_hash()
+    assert block.has_valid_pow(2) is False
+
+
+@pytest.mark.parametrize(
+    "difficulty, expected_exception",
+    [
+        (-1, ValueError),
+        (5, ValueError),
+        ("2", TypeError),
+        (2.0, TypeError),
+        (True, TypeError),
+        (False, TypeError),
+        (None, TypeError),
+    ],
+)
+def test_has_valid_pow_rejects_invalid_difficulty(
+    block: Block, difficulty: object, expected_exception: type[Exception]
+) -> None:
+    with pytest.raises(expected_exception):
+        block.has_valid_pow(difficulty)
+
+
+@pytest.mark.parametrize("tampered", [True, False])
+def test_has_valid_pow_does_not_modify_block(block: Block, tampered: bool) -> None:
+    block.mine(2)
+
+    if tampered:
+        block.hash = "f" * 64
+
+    old_index = block.index
+    old_data = block.data
+    old_previous_hash = block.previous_hash
+    old_timestamp = block.timestamp
+    old_nonce = block.nonce
+    old_hash = block.hash
+
+    assert block.has_valid_pow(2) is not tampered
+
+    assert block.index == old_index
+    assert block.data == old_data
+    assert block.previous_hash == old_previous_hash
+    assert block.timestamp == old_timestamp
+    assert block.nonce == old_nonce
+    assert block.hash == old_hash

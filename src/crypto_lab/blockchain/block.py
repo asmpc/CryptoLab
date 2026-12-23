@@ -47,3 +47,8 @@ class Block:
             mine_hash = self.calculate_hash()
 
         self.hash = mine_hash
+
+    def has_valid_pow(self, difficulty: int) -> bool:
+        validate_difficulty(difficulty)
+        current_hash = self.calculate_hash()
+        return self.hash == current_hash and current_hash.startswith("0" * difficulty)
