@@ -222,8 +222,9 @@ def test_is_valid_rejects_invalid_block_index(
 
     block = blockchain.chain[-1]
     block.index = 7
-    block.hash = block.calculate_hash()
+    block.mine(blockchain.difficulty)
 
+    assert block.has_valid_pow(blockchain.difficulty) is True
     assert blockchain.is_valid() is False
 
 
@@ -251,8 +252,10 @@ def test_is_valid_rejects_broken_hash_link(
 
     block = blockchain.chain[-2]
     block.data = "Modified Data"
-    block.hash = block.calculate_hash()
+    block.mine(blockchain.difficulty)
 
+    assert block.has_valid_pow(blockchain.difficulty) is True
+    assert block.hash != blockchain.chain[-1].previous_hash
     assert blockchain.is_valid() is False
 
 
@@ -324,3 +327,42 @@ def test_blockchain_rejects_invalid_difficulty_type(difficulty: object) -> None:
 def test_blockchain_rejects_out_of_range_difficulty(difficulty: int) -> None:
     with pytest.raises(ValueError, match="Difficulty must be between 0 and 4."):
         Blockchain(difficulty=difficulty)
+
+
+@pytest.mark.parametrize(
+    "difficulty",
+    [0, 1, 2, 3],
+)
+def test_add_block_mines_block_with_chain_difficulty(difficulty: int) -> None:
+    blockchain = Blockchain(difficulty=difficulty)
+    blockchain.add_block("First Block")
+    assert blockchain.chain[-1].hash.startswith("0" * difficulty) is True
+    assert blockchain.chain[-1].hash == blockchain.chain[-1].calculate_hash()
+
+
+def test_is_valid_rejects_insufficient_pow() -> None:
+    difficulty = 2
+    blockchain = Blockchain(difficulty)
+    start_block = blockchain.chain[-1]
+
+    index = start_block.index + 1
+    data = "First Block"
+    previous_hash = start_block.hash
+    timestamp = 1700000000.0
+    block_1 = Block(index, data, previous_hash, timestamp)
+
+    blockchain.chain.append(block_1)
+    last_block = blockchain.chain[-1]
+
+    assert last_block.hash == last_block.calculate_hash()
+    assert last_block.hash.startswith("0" * difficulty) is False
+    assert blockchain.is_valid() is False
+
+
+@pytest.mark.parametrize("difficulty", [0, 1, 2, 3, 4])
+def test_is_valid_accepts_genesis_only_chain_at_any_difficulty(difficulty: int) -> None:
+    blockchain = Blockchain(difficulty)
+
+    assert len(blockchain.chain) == 1
+    assert blockchain.difficulty == difficulty
+    assert blockchain.is_valid() is True

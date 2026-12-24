@@ -17,6 +17,7 @@ class Blockchain:
         index = last_block.index + 1
         previous_hash = last_block.hash
         new_block = Block(index, data, previous_hash)
+        new_block.mine(self.difficulty)
         self.chain.append(new_block)
 
     def is_valid(self) -> bool:
@@ -45,7 +46,7 @@ class Blockchain:
             if (
                 current_block.previous_hash != previous_block.hash
                 or current_block.index != previous_block.index + 1
-                or current_block.hash != current_block.calculate_hash()
+                or not current_block.has_valid_pow(self.difficulty)
             ):
                 return False
 
